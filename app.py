@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 import pandas as pd
 import joblib
-
+from typing import Literal
 # Create FastAPI app
 app = FastAPI()
 
@@ -22,7 +22,7 @@ class PatientData(BaseModel):
     ldl: float
     vldl: float
     bmi: float
-    gender: str
+    gender: Literal["M", "F"]
 
 # Health check endpoint
 @app.get("/")
@@ -34,7 +34,7 @@ def home():
 def predict(data: PatientData):
 
     # Convert input into dictionary
-    input_data = data.dict()
+    input_data = data.model_dump()
 
     # Convert into DataFrame
     df = pd.DataFrame([input_data])
@@ -50,5 +50,5 @@ def predict(data: PatientData):
 
     # Return prediction
     return {
-        "prediction": int(prediction[0])
+        "prediction": prediction[0]
     }
